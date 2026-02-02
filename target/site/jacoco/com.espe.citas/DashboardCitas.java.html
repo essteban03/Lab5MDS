@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DashboardCitas.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SistemaCitasLab</a> &gt; <a href="index.source.html" class="el_package">com.espe.citas</a> &gt; <span class="el_source">DashboardCitas.java</span></div><h1>DashboardCitas.java</h1><pre class="source lang-java linenums">package com.espe.citas;
+import javax.swing.*;
+
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.List; 
+public class DashboardCitas extends JFrame {
+	// --- 1. REFERENCIA A LA LÓGICA (EL SERVICIO) ---
+    private GestionCitasService servicio; 
+
+<span class="nc" id="L11">    Color primario = new Color(44, 62, 80);</span>
+<span class="nc" id="L12">    Color accion = new Color(52, 152, 219);</span>
+    JPanel contentPanel;
+
+    // Componentes globales para poder manipularlos en el CRUD
+    private DefaultTableModel modeloTablaUsuarios;
+    private JTable tablaUsuarios;
+
+<span class="nc" id="L19">    public DashboardCitas() {</span>
+        // Inicializamos el servicio (la lógica de negocio)
+<span class="nc" id="L21">        servicio = new GestionCitasService();</span>
+        
+        // Datos de prueba iniciales para que la tabla no salga vacía
+<span class="nc" id="L24">        servicio.crearPaciente(new Paciente(&quot;1710000000&quot;, &quot;Juan Perez&quot;, &quot;juan@mail.com&quot;, &quot;099000000&quot;));</span>
+
+<span class="nc" id="L26">        setTitle(&quot;ESPE Healthcare - Prototipo 12 HUs (Laboratorio 5)&quot;);</span>
+<span class="nc" id="L27">        setSize(1150, 750);</span>
+<span class="nc" id="L28">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L29">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L30">        setLayout(new BorderLayout());</span>
+
+<span class="nc" id="L32">        JPanel sidebar = new JPanel();</span>
+<span class="nc" id="L33">        sidebar.setBackground(primario);</span>
+<span class="nc" id="L34">        sidebar.setPreferredSize(new Dimension(260, 750));</span>
+<span class="nc" id="L35">        sidebar.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 10));</span>
+
+<span class="nc" id="L37">        JLabel logo = new JLabel(&quot;ESPE HEALTHCARE&quot;);</span>
+<span class="nc" id="L38">        logo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L39">        logo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L40">        logo.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));</span>
+<span class="nc" id="L41">        sidebar.add(logo);</span>
+
+<span class="nc" id="L43">        String[] historias = {</span>
+            &quot;HU-01: Agendar&quot;, &quot;HU-02: Disponibilidad&quot;, &quot;HU-03: Cancelar&quot;,
+            &quot;HU-04: Horarios Personal&quot;, &quot;HU-05: Gestion Usuarios&quot;, &quot;HU-06: Notificaciones&quot;,
+            &quot;HU-07: Historial&quot;, &quot;HU-08: Marcar Atendida&quot;, &quot;HU-09: Validar Error&quot;,
+            &quot;HU-10: Reportes PDF&quot;, &quot;HU-11: Vista Web&quot;, &quot;HU-12: Reprogramar&quot;
+        };
+
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        for (String h : historias) {</span>
+<span class="nc" id="L51">            JButton btn = new JButton(h);</span>
+<span class="nc" id="L52">            btn.setPreferredSize(new Dimension(230, 38));</span>
+<span class="nc" id="L53">            btn.setOpaque(true);</span>
+<span class="nc" id="L54">            btn.setBorderPainted(false);</span>
+<span class="nc" id="L55">            btn.setBackground(accion);</span>
+<span class="nc" id="L56">            btn.setForeground(Color.WHITE);</span>
+<span class="nc" id="L57">            btn.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L58">            btn.addActionListener(e -&gt; cambiarPantalla(h));</span>
+<span class="nc" id="L59">            sidebar.add(btn);</span>
+        }
+
+<span class="nc" id="L62">        contentPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L63">        cambiarPantalla(&quot;HU-01: Agendar&quot;);</span>
+
+<span class="nc" id="L65">        add(sidebar, BorderLayout.WEST);</span>
+<span class="nc" id="L66">        add(contentPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L67">    }</span>
+
+    private void cambiarPantalla(String historia) {
+<span class="nc" id="L70">        contentPanel.removeAll();</span>
+<span class="nc" id="L71">        JPanel p = new JPanel(null);</span>
+<span class="nc" id="L72">        p.setBackground(new Color(240, 244, 248));</span>
+        
+<span class="nc" id="L74">        JLabel t = new JLabel(historia);</span>
+<span class="nc" id="L75">        t.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 26));</span>
+<span class="nc" id="L76">        t.setBounds(40, 25, 600, 40);</span>
+<span class="nc" id="L77">        t.setForeground(primario);</span>
+<span class="nc" id="L78">        p.add(t);</span>
+
+<span class="nc" id="L80">        String id = historia.split(&quot;:&quot;)[0];</span>
+
+<span class="nc bnc" id="L82" title="All 13 branches missed.">        switch (id) {</span>
+            case &quot;HU-01&quot;: // Agendar (CONECTADO A LÓGICA)
+<span class="nc" id="L84">                agregarLabel(p, &quot;Cédula Paciente:&quot;, 80); </span>
+<span class="nc" id="L85">                JTextField txtIdAgendar = agregarTextField(p, 105);</span>
+                
+<span class="nc" id="L87">                agregarLabel(p, &quot;Fecha (AAAA-MM-DD HH:MM):&quot;, 160); </span>
+<span class="nc" id="L88">                JTextField txtFechaAgendar = agregarTextField(p, 185);</span>
+                
+<span class="nc" id="L90">                JButton b1 = crearBoton(p, &quot;RESERVAR CITA&quot;, 250, accion);</span>
+                
+                // LÓGICA REAL
+<span class="nc" id="L93">                b1.addActionListener(e -&gt; {</span>
+                    try {
+                        // Usamos &quot;General&quot; como médico por defecto para el ejemplo
+<span class="nc" id="L96">                        servicio.agendarCita(txtIdAgendar.getText(), &quot;MedicoGeneral&quot;, txtFechaAgendar.getText());</span>
+<span class="nc" id="L97">                        JOptionPane.showMessageDialog(this, &quot;Cita agendada exitosamente en el sistema.&quot;);</span>
+<span class="nc" id="L98">                    } catch (Exception ex) {</span>
+<span class="nc" id="L99">                        JOptionPane.showMessageDialog(this, &quot;Error: &quot; + ex.getMessage(), &quot;Error&quot;, JOptionPane.ERROR_MESSAGE);</span>
+<span class="nc" id="L100">                    }</span>
+<span class="nc" id="L101">                });</span>
+<span class="nc" id="L102">                break;</span>
+
+            case &quot;HU-02&quot;: // Disponibilidad
+<span class="nc" id="L105">                String[] col2 = {&quot;Hora&quot;, &quot;Especialidad&quot;, &quot;Estado&quot;};</span>
+<span class="nc" id="L106">                Object[][] dat2 = {{&quot;08:00&quot;, &quot;Odontología&quot;, &quot;Libre&quot;}, {&quot;10:00&quot;, &quot;General&quot;, &quot;Ocupado&quot;}, {&quot;11:00&quot;, &quot;Pediatría&quot;, &quot;Libre&quot;}};</span>
+<span class="nc" id="L107">                p.add(crearTablaEstatica(dat2, col2, 40, 90, 600, 200));</span>
+<span class="nc" id="L108">                break;</span>
+
+            case &quot;HU-03&quot;: // Cancelar
+<span class="nc" id="L111">                agregarLabel(p, &quot;Código de Cita a Cancelar:&quot;, 80); agregarTextField(p, 105);</span>
+<span class="nc" id="L112">                JButton b3 = crearBoton(p, &quot;ELIMINAR RESERVA&quot;, 170, new Color(231, 76, 60));</span>
+<span class="nc" id="L113">                b3.addActionListener(e -&gt; JOptionPane.showConfirmDialog(this, &quot;¿Está seguro de cancelar?&quot;));</span>
+<span class="nc" id="L114">                break;</span>
+
+            case &quot;HU-04&quot;: // Horarios Personal
+<span class="nc" id="L117">                agregarLabel(p, &quot;Médico:&quot;, 80); agregarTextField(p, 105);</span>
+<span class="nc" id="L118">                agregarLabel(p, &quot;Jornada:&quot;, 160);</span>
+<span class="nc" id="L119">                JComboBox&lt;String&gt; jc4 = new JComboBox&lt;&gt;(new String[]{&quot;Matutina&quot;, &quot;Vespertina&quot;});</span>
+<span class="nc" id="L120">                jc4.setBounds(40, 185, 200, 30); p.add(jc4);</span>
+<span class="nc" id="L121">                crearBoton(p, &quot;GUARDAR HORARIO&quot;, 250, primario);</span>
+<span class="nc" id="L122">                break;</span>
+
+            // ------------------------------------------------------------------
+            // HU-05: GESTIÓN DE USUARIOS (CRUD COMPLETO REAL CON LOGICA)
+            // ------------------------------------------------------------------
+            case &quot;HU-05&quot;: 
+            	// 1. Campos de Entrada
+<span class="nc" id="L129">                agregarLabel(p, &quot;Cédula (No editable al modificar):&quot;, 70);</span>
+<span class="nc" id="L130">                JTextField txtCedula = new JTextField(); txtCedula.setBounds(40, 95, 150, 30); p.add(txtCedula);</span>
+
+<span class="nc" id="L132">                agregarLabel(p, &quot;Nombre:&quot;, 130);</span>
+<span class="nc" id="L133">                JTextField txtNombre = new JTextField(); txtNombre.setBounds(40, 155, 150, 30); p.add(txtNombre);</span>
+                
+<span class="nc" id="L135">                agregarLabel(p, &quot;Correo:&quot;, 190);</span>
+<span class="nc" id="L136">                JTextField txtCorreo = new JTextField(); txtCorreo.setBounds(40, 215, 150, 30); p.add(txtCorreo);</span>
+
+                // 2. Botones CRUD (Izquierda)
+                // Columna 1
+<span class="nc" id="L140">                JButton btnAdd = crearBoton(p, &quot;GUARDAR&quot;, 360, accion);</span>
+<span class="nc" id="L141">                btnAdd.setBounds(40, 270, 150, 35); </span>
+
+<span class="nc" id="L143">                JButton btnDel = crearBoton(p, &quot;ELIMINAR&quot;, 410, new Color(231, 76, 60)); // Rojo</span>
+<span class="nc" id="L144">                btnDel.setBounds(40, 320, 150, 35);</span>
+
+                // Columna 2
+<span class="nc" id="L147">                JButton btnUpd = crearBoton(p, &quot;MODIFICAR&quot;, 360, new Color(243, 156, 18)); // Naranja</span>
+<span class="nc" id="L148">                btnUpd.setBounds(200, 270, 150, 35);</span>
+                
+<span class="nc" id="L150">                JButton btnClean = crearBoton(p, &quot;LIMPIAR&quot;, 410, Color.GRAY);</span>
+<span class="nc" id="L151">                btnClean.setBounds(200, 320, 150, 35);</span>
+
+                // 3. Tabla Dinámica (MOVIDA A LA DERECHA - X=400)
+<span class="nc" id="L154">                modeloTablaUsuarios = new DefaultTableModel(new String[]{&quot;Cédula&quot;, &quot;Nombre&quot;, &quot;Correo&quot;}, 0) {</span>
+                    @Override
+<span class="nc" id="L156">                    public boolean isCellEditable(int row, int column) { return false; }</span>
+                };
+<span class="nc" id="L158">                tablaUsuarios = new JTable(modeloTablaUsuarios);</span>
+<span class="nc" id="L159">                JScrollPane scrollUsers = new JScrollPane(tablaUsuarios);</span>
+                
+                // AQUÍ ESTÁ EL CAMBIO: X=400 en lugar de 220
+<span class="nc" id="L162">                scrollUsers.setBounds(400, 95, 500, 260); </span>
+<span class="nc" id="L163">                p.add(scrollUsers);</span>
+
+                // 4. Eventos y Lógica
+<span class="nc" id="L166">                tablaUsuarios.getSelectionModel().addListSelectionListener(event -&gt; {</span>
+<span class="nc bnc" id="L167" title="All 4 branches missed.">                    if (!event.getValueIsAdjusting() &amp;&amp; tablaUsuarios.getSelectedRow() != -1) {</span>
+<span class="nc" id="L168">                        int fila = tablaUsuarios.getSelectedRow();</span>
+<span class="nc" id="L169">                        txtCedula.setText(modeloTablaUsuarios.getValueAt(fila, 0).toString());</span>
+<span class="nc" id="L170">                        txtNombre.setText(modeloTablaUsuarios.getValueAt(fila, 1).toString());</span>
+<span class="nc" id="L171">                        txtCorreo.setText(modeloTablaUsuarios.getValueAt(fila, 2).toString());</span>
+<span class="nc" id="L172">                        txtCedula.setEditable(false); </span>
+<span class="nc" id="L173">                        txtCedula.setBackground(new Color(230, 230, 230));</span>
+                    }
+<span class="nc" id="L175">                });</span>
+
+<span class="nc" id="L177">                refrescarTablaUsuarios();</span>
+
+                // Listeners de los botones
+<span class="nc" id="L180">                btnAdd.addActionListener(e -&gt; {</span>
+                    try {
+<span class="nc" id="L182">                        txtCedula.setEditable(true);</span>
+<span class="nc" id="L183">                        Paciente nuevo = new Paciente(txtCedula.getText(), txtNombre.getText(), txtCorreo.getText(), &quot;000000&quot;);</span>
+<span class="nc" id="L184">                        servicio.crearPaciente(nuevo); </span>
+<span class="nc" id="L185">                        refrescarTablaUsuarios();</span>
+<span class="nc" id="L186">                        limpiarCampos(txtCedula, txtNombre, txtCorreo);</span>
+<span class="nc" id="L187">                        JOptionPane.showMessageDialog(this, &quot;Usuario guardado exitosamente.&quot;);</span>
+<span class="nc" id="L188">                    } catch (Exception ex) {</span>
+<span class="nc" id="L189">                        JOptionPane.showMessageDialog(this, &quot;Error al guardar: &quot; + ex.getMessage());</span>
+<span class="nc" id="L190">                    }</span>
+<span class="nc" id="L191">                });</span>
+
+<span class="nc" id="L193">                btnUpd.addActionListener(e -&gt; {</span>
+                    try {
+<span class="nc bnc" id="L195" title="All 2 branches missed.">                        if (txtCedula.getText().isEmpty()) throw new Exception(&quot;Seleccione un usuario.&quot;);</span>
+<span class="nc" id="L196">                        servicio.actualizarPaciente(txtCedula.getText(), txtNombre.getText(), txtCorreo.getText());</span>
+<span class="nc" id="L197">                        refrescarTablaUsuarios();</span>
+<span class="nc" id="L198">                        limpiarCampos(txtCedula, txtNombre, txtCorreo);</span>
+<span class="nc" id="L199">                        JOptionPane.showMessageDialog(this, &quot;Usuario modificado exitosamente.&quot;);</span>
+<span class="nc" id="L200">                    } catch (Exception ex) {</span>
+<span class="nc" id="L201">                        JOptionPane.showMessageDialog(this, &quot;Error: &quot; + ex.getMessage());</span>
+<span class="nc" id="L202">                    }</span>
+<span class="nc" id="L203">                });</span>
+
+<span class="nc" id="L205">                btnDel.addActionListener(e -&gt; {</span>
+<span class="nc" id="L206">                    int row = tablaUsuarios.getSelectedRow();</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">                    if (row &gt;= 0) {</span>
+<span class="nc" id="L208">                        String idEliminar = modeloTablaUsuarios.getValueAt(row, 0).toString();</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">                        if (JOptionPane.showConfirmDialog(this, &quot;¿Eliminar a &quot; + idEliminar + &quot;?&quot;) == JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L210">                            servicio.eliminarPaciente(idEliminar);</span>
+<span class="nc" id="L211">                            refrescarTablaUsuarios();</span>
+<span class="nc" id="L212">                            limpiarCampos(txtCedula, txtNombre, txtCorreo);</span>
+                        }
+<span class="nc" id="L214">                    } else {</span>
+<span class="nc" id="L215">                        JOptionPane.showMessageDialog(this, &quot;Seleccione un usuario.&quot;);</span>
+                    }
+<span class="nc" id="L217">                });</span>
+                
+<span class="nc" id="L219">                btnClean.addActionListener(e -&gt; limpiarCampos(txtCedula, txtNombre, txtCorreo));</span>
+<span class="nc" id="L220">                break;</span>
+            // ------------------------------------------------------------------
+
+            case &quot;HU-06&quot;: // Notificaciones
+<span class="nc" id="L224">                JTextArea txt6 = new JTextArea(&quot;Configuración de SMS/Email:\n- Recordatorio 24h antes: ACTIVADO\n- Confirmación inmediata: ACTIVADO&quot;);</span>
+<span class="nc" id="L225">                txt6.setBounds(40, 90, 500, 100); p.add(txt6);</span>
+<span class="nc" id="L226">                crearBoton(p, &quot;ENVIAR NOTIFICACIÓN DE PRUEBA&quot;, 210, accion);</span>
+<span class="nc" id="L227">                break;</span>
+
+            case &quot;HU-07&quot;: // Historial
+<span class="nc" id="L230">                String[] col7 = {&quot;Fecha&quot;, &quot;Diagnóstico&quot;, &quot;Médico&quot;};</span>
+<span class="nc" id="L231">                Object[][] dat7 = {{&quot;12/10/2025&quot;, &quot;Gripe común&quot;, &quot;Dr. Sosa&quot;}, {&quot;05/11/2025&quot;, &quot;Control Anual&quot;, &quot;Dra. Lara&quot;}};</span>
+<span class="nc" id="L232">                p.add(crearTablaEstatica(dat7, col7, 40, 90, 600, 200));</span>
+<span class="nc" id="L233">                break;</span>
+
+            case &quot;HU-08&quot;: // Marcar Atendida
+<span class="nc" id="L236">                agregarLabel(p, &quot;Cita Actual: Juan Pérez - 09:00 AM&quot;, 80);</span>
+<span class="nc" id="L237">                crearBoton(p, &quot;MARCAR COMO FINALIZADA&quot;, 120, new Color(46, 204, 113));</span>
+<span class="nc" id="L238">                break;</span>
+
+            case &quot;HU-09&quot;: // Validar Error
+<span class="nc" id="L241">                agregarLabel(p, &quot;Simulación de Conflicto de Datos:&quot;, 80);</span>
+<span class="nc" id="L242">                JButton b9 = crearBoton(p, &quot;PROCESAR DATOS DUPLICADOS&quot;, 120, Color.BLACK);</span>
+<span class="nc" id="L243">                b9.addActionListener(e -&gt; JOptionPane.showMessageDialog(this, &quot;ERROR crítico: Registro duplicado detectado.&quot;, &quot;Validación&quot;, JOptionPane.ERROR_MESSAGE));</span>
+<span class="nc" id="L244">                break;</span>
+
+            case &quot;HU-10&quot;: // Reportes
+<span class="nc" id="L247">                p.add(crearBoton(p, &quot;DESCARGAR REPORTE MENSUAL (PDF)&quot;, 100, primario));</span>
+<span class="nc" id="L248">                p.add(crearBoton(p, &quot;VER GRÁFICA DE ASISTENCIA&quot;, 160, accion));</span>
+<span class="nc" id="L249">                break;</span>
+
+            case &quot;HU-11&quot;: // Vista Web
+<span class="nc" id="L252">                JPanel web = new JPanel(); web.setBorder(BorderFactory.createTitledBorder(&quot;Navegador: espehealthcare.com&quot;));</span>
+<span class="nc" id="L253">                web.setBounds(40, 90, 600, 300); web.add(new JLabel(&quot;Vista responsiva para dispositivos móviles y web.&quot;));</span>
+<span class="nc" id="L254">                p.add(web);</span>
+<span class="nc" id="L255">                break;</span>
+
+            case &quot;HU-12&quot;: // Reprogramar
+<span class="nc" id="L258">                agregarLabel(p, &quot;ID Cita:&quot;, 80); agregarTextField(p, 105);</span>
+<span class="nc" id="L259">                agregarLabel(p, &quot;Nueva Fecha:&quot;, 160); agregarTextField(p, 185);</span>
+<span class="nc" id="L260">                crearBoton(p, &quot;ACTUALIZAR FECHA&quot;, 250, accion);</span>
+                break;
+        }
+
+<span class="nc" id="L264">        contentPanel.add(p);</span>
+<span class="nc" id="L265">        contentPanel.revalidate(); contentPanel.repaint();</span>
+<span class="nc" id="L266">    }</span>
+    
+    // --- MÉTODOS AUXILIARES ---
+
+    // Método especial para llenar la tabla desde el Servicio (Logic Layer)
+    private void refrescarTablaUsuarios() {
+<span class="nc bnc" id="L272" title="All 2 branches missed.">        if (modeloTablaUsuarios == null) return;</span>
+<span class="nc" id="L273">        modeloTablaUsuarios.setRowCount(0); // Limpiar tabla</span>
+<span class="nc" id="L274">        List&lt;Paciente&gt; lista = servicio.getPacientes();</span>
+<span class="nc bnc" id="L275" title="All 2 branches missed.">        for (Paciente p : lista) {</span>
+<span class="nc" id="L276">            modeloTablaUsuarios.addRow(new Object[]{p.getId(), p.getNombre(), p.getCorreo()});</span>
+<span class="nc" id="L277">        }</span>
+<span class="nc" id="L278">    }</span>
+
+    private void agregarLabel(JPanel p, String t, int y) {
+<span class="nc" id="L281">        JLabel l = new JLabel(t); l.setBounds(40, y, 400, 20); p.add(l);</span>
+<span class="nc" id="L282">    }</span>
+
+    private JTextField agregarTextField(JPanel p, int y) {
+<span class="nc" id="L285">        JTextField f = new JTextField(); f.setBounds(40, y, 300, 35); p.add(f);</span>
+<span class="nc" id="L286">        return f; // Retornamos el objeto para poder usar getText()</span>
+    }
+
+    // Renombrado para no confundir con el dinámico
+    private JScrollPane crearTablaEstatica(Object[][] d, String[] c, int x, int y, int w, int h) {
+<span class="nc" id="L291">        JTable t = new JTable(new DefaultTableModel(d, c));</span>
+<span class="nc" id="L292">        JScrollPane s = new JScrollPane(t); s.setBounds(x, y, w, h);</span>
+<span class="nc" id="L293">        return s;</span>
+    }
+
+    private JButton crearBoton(JPanel p, String t, int y, Color c) {
+<span class="nc" id="L297">        JButton b = new JButton(t); b.setBounds(40, y, 350, 45);</span>
+<span class="nc" id="L298">        b.setOpaque(true); b.setBorderPainted(false);</span>
+<span class="nc" id="L299">        b.setBackground(c); b.setForeground(Color.WHITE);</span>
+<span class="nc" id="L300">        b.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 13));</span>
+<span class="nc" id="L301">        p.add(b); return b;</span>
+    }
+    private void limpiarCampos(JTextField txtId, JTextField txtNom, JTextField txtMail) {
+<span class="nc" id="L304">        txtId.setText(&quot;&quot;);</span>
+<span class="nc" id="L305">        txtNom.setText(&quot;&quot;);</span>
+<span class="nc" id="L306">        txtMail.setText(&quot;&quot;);</span>
+<span class="nc" id="L307">        txtId.setEditable(true); // Desbloqueamos la cédula para nuevos registros</span>
+<span class="nc" id="L308">        txtId.setBackground(Color.WHITE);</span>
+<span class="nc" id="L309">        tablaUsuarios.clearSelection();</span>
+<span class="nc" id="L310">    }</span>
+
+    public static void main(String[] args) {
+        // Look and Feel nativo
+<span class="nc" id="L314">        try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); } catch (Exception ignored) {}</span>
+<span class="nc" id="L315">        SwingUtilities.invokeLater(() -&gt; new DashboardCitas().setVisible(true));</span>
+<span class="nc" id="L316">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>
